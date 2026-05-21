@@ -1,0 +1,42 @@
+# assuming this is the backend
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: clinic-booking
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: clinic-project # this is changed to clinic project, no more default
+  source:
+    repoURL: https://github.com/dayo777/helm-clinic-api.git
+    targetRevision: master
+    path: .
+
+    helm:
+      values: |
+        mongodb:
+          uri: <enter mongodb URL using a secret managemenr here>
+          database: clinic_booking_api
+
+        # gets the Minikube localhost to resolve to machine localhost
+        # minikube ssh "grep host.minikube.internal /etc/hosts"
+        tracing:
+          otelEndpoint: 192.168.49.1:4317
+
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: testns
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - Validate=true
+    - ApplyOutOfSyncOnly=true
+    - PrunePropagationPolicy=foreground
+    - Replace=false
+    - FailOnSharedResource=true
+    

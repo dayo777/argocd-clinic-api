@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: clinic-project
+  namespace: argocd
+spec:
+  description: Project for Clinic app frontend (hypothetical) and backend workloads
+  sourceRepos:
+    - https://github.com/dayo777/helm-clinic-api.git # note that you can add multiple repo link
+  destinations:
+    - namespace: testns-* # using wildcards asteriks, anything that begins with 'testns-'
+      server: https://kubernetes.default.svc # can only be deployed to this Server
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ConfigMap
+    - group: ""
+      kind: Secret
+  roles:
+    - name: dev-readonly
+      description: Read-only access for developers
+      policies:
+        - p, proj:app1-project:dev-readonly, applications, get, app1-project/*, allow
+      groups:
+        - app1-devs
+    - name: platform-admin
+      description: Full control for platform team
+      policies:
+        - p, proj:app1-project:platform-admin, applications, *, app1-project/*, allow
+      groups:
+        - platform-team
