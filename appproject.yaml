@@ -26,12 +26,21 @@ spec:
     - name: dev-readonly
       description: Read-only access for developers
       policies:
-        - p, proj:app1-project:dev-readonly, applications, get, app1-project/*, allow
+        - p, proj:clinic-project:dev-readonly, applications, get, clinic-project/*, allow
+        # p, <subject>, <resource>, <action>, <object>, <effect>
+        # p = indicates this is a Policy rule
+        # <subject> = the role identity being granted permission, 
+        # ...project-level role names are prefixed with proj:<project-name>:<role-name>.
+        # ...So `proj:clinic-project:dev-readonly` means the `dev-readonly` role inside the `clinic-project` project.
+        # <resource> = the type of object the rule applies to e.g. appications, clusters, repositories etc.
+        # <action> = the allowed operation e.g. get (read-ony fetch access)
+        # <object> = the specific scope within the resource type e.g. clinic-project/* means all apps inside this project.
+        # <allow> = the result of the policy. Only `allow` as there is explicit deny.
       groups:
         - app1-devs
     - name: platform-admin
       description: Full control for platform team
       policies:
-        - p, proj:app1-project:platform-admin, applications, *, app1-project/*, allow
+        - p, proj:clinic-project:platform-admin, applications, *, clinic-project/*, allow
       groups:
         - platform-team
